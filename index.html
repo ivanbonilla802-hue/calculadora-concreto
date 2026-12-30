@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1e293b" />
+    <meta name="description" content="Calcula materiales para una mezcla de concreto" />
+    <title>Calculadora de Concreto</title>
+    <style>
+:root {
+  color: #172033;
+  background: #eef2f7;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.16), transparent 260px),
+    #eef2f7;
+}
+
+button, input { font: inherit; }
+
+.app-shell {
+  width: min(100%, 560px);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  color: #fff;
+  padding: 22px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  box-shadow: 0 18px 40px rgba(30, 41, 59, 0.18);
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+h1 { margin: 0; font-size: clamp(24px, 7vw, 34px); line-height: 1.08; }
+h1 span { color: #fbbf24; }
+
+.ratio {
+  flex: 0 0 auto;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fde68a;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.calculator {
+  padding: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(51, 65, 85, 0.09);
+}
+
+.calculator h2 { margin: 0 0 6px; font-size: 20px; }
+.section-hint { margin: 0 0 16px; color: #64748b; font-size: 13px; line-height: 1.45; }
+
+.dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field label, .ratio-section label {
+  display: block;
+  margin-bottom: 7px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.field label span { color: #94a3b8; font-weight: 700; }
+
+.field input, .ratio-section select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 13px;
+  outline: none;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.field input:focus, .ratio-section select:focus {
+  border-color: #0f766e;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13);
+}
+
+.field input::-webkit-inner-spin-button,
+.field input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+.field input { -moz-appearance: textfield; }
+
+.volume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 20px;
+  padding: 15px;
+  border-radius: 15px;
+  background: #ecfdf5;
+  color: #166534;
+}
+
+.volume-card span { font-size: 13px; font-weight: 750; }
+.volume-card strong { text-align: right; font-size: 19px; }
+
+.ratio-section { margin-bottom: 22px; }
+.ratio-section select { appearance: auto; font-size: 14px; }
+.calculator .results-heading { margin: 0 0 12px; }
+
+.results { display: grid; gap: 10px; }
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 82px;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+
+.result.cement { background: #eff6ff; }
+.result.sand { background: #fffbeb; }
+.result.gravel { background: #f1f5f9; }
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.cement .icon { background: #2563eb; }
+.sand .icon { background: #d97706; }
+.gravel .icon { background: #64748b; }
+
+.result p { margin: 0 0 2px; color: #64748b; font-size: 13px; font-weight: 800; }
+.result strong { display: block; color: #0f172a; font-size: 21px; line-height: 1.1; }
+.result small { display: block; margin-top: 4px; color: #64748b; font-size: 12px; }
+
+.formula {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+  background: #f8fafc;
+}
+
+.formula summary {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.formula-content { padding-top: 9px; }
+.formula-content p { margin: 8px 0 0; color: #64748b; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.formula-content strong { color: #334155; }
+
+.reset {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  color: #475569;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.note {
+  margin: 14px 10px 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.footer {
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .app-shell { padding-inline: 12px; }
+  .hero, .calculator { border-radius: 20px; }
+  .hero { padding: 18px; }
+  .ratio { padding-inline: 9px; }
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Dosificación de concreto</p>
+          <h1>Calcula tu <span>mezcla</span></h1>
+        </div>
+        <div class="ratio" id="ratioBadge">1 : 3 : 4</div>
+      </header>
+
+      <section class="calculator" aria-labelledby="calculator-title">
+        <h2 id="calculator-title">1. Medidas del área</h2>
+        <p class="section-hint">Ingresa las dimensiones para calcular el volumen de concreto.</p>
+
+        <div class="dimension-grid">
+          <div class="field">
+            <label for="length">Largo <span>(m)</span></label>
+            <input id="length" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 4" />
+          </div>
+          <div class="field">
+            <label for="width">Ancho <span>(m)</span></label>
+            <input id="width" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 3" />
+          </div>
+          <div class="field thickness-field">
+            <label for="thickness">Espesor <span>(cm)</span></label>
+            <input id="thickness" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 10" />
+          </div>
+        </div>
+
+        <div class="volume-card">
+          <span>Volumen requerido</span>
+          <strong id="concreteVolume">Ingresa las medidas</strong>
+        </div>
+
+        <div class="ratio-section">
+          <label for="mixRatio">2. Elige la proporción</label>
+          <select id="mixRatio">
+            <option value="4">1 : 3 : 4 — 1 cemento, 3 arena, 4 grava</option>
+            <option value="5">1 : 3 : 5 — 1 cemento, 3 arena, 5 grava</option>
+          </select>
+        </div>
+
+        <h2 class="results-heading">3. Materiales estimados</h2>
+        <div class="results" aria-live="polite">
+          <article class="result cement">
+            <div class="icon" aria-hidden="true">C</div>
+            <div>
+              <p>Cemento</p>
+              <strong id="cementBags">— bolsas</strong>
+              <small id="cementDetail">Bolsas de 42.5 kg</small>
+            </div>
+          </article>
+          <article class="result sand">
+            <div class="icon" aria-hidden="true">A</div>
+            <div>
+              <p>Arena</p>
+              <strong id="sandVolume">— m³</strong>
+              <small>Volumen aproximado</small>
+            </div>
+          </article>
+          <article class="result gravel">
+            <div class="icon" aria-hidden="true">G</div>
+            <div>
+              <p>Grava</p>
+              <strong id="gravelVolume">— m³</strong>
+              <small>Volumen aproximado</small>
+            </div>
+          </article>
+        </div>
+
+        <details class="formula">
+          <summary>Ver fórmula del cálculo</summary>
+          <div class="formula-content">
+            <p><strong>Volumen de concreto:</strong> V = largo × ancho × (espesor ÷ 100).</p>
+            <p id="formulaVolume">Ingresa las medidas para ver el cálculo con tus datos.</p>
+            <p><strong>Volumen seco:</strong> V seco = V × 1.54.</p>
+            <p id="formulaDry"></p>
+            <p><strong>Partes totales:</strong> 1 de cemento + 3 de arena + partes de grava.</p>
+            <p id="formulaParts"></p>
+            <p><strong>Bolsas:</strong> (V seco ÷ partes totales × 1,440 kg/m³) ÷ 42.5 kg.</p>
+            <p id="formulaCement"></p>
+            <p><strong>Arena:</strong> V seco × 3 ÷ partes totales.</p>
+            <p id="formulaSand"></p>
+            <p><strong>Grava:</strong> V seco × partes de grava ÷ partes totales.</p>
+            <p id="formulaGravel"></p>
+          </div>
+        </details>
+
+        <button type="button" id="reset" class="reset">Limpiar medidas</button>
+      </section>
+
+      <p class="note">
+        Estimación volumétrica: considera 1.54 de volumen seco y una densidad de cemento de 1,440 kg/m³.
+        No sustituye una dosificación técnica para concreto estructural.
+      </p>
+      <footer class="footer">© 2026 Ivan Bonilla · Hecho en Nicaragua · Todos los derechos reservados</footer>
+    </main>
+    <script>
+const CEMENT_BAG_KG = 42.5;
+const CEMENT_DENSITY_KG_M3 = 1440;
+const DRY_VOLUME_FACTOR = 1.54;
+
+const lengthInput = document.querySelector("#length");
+const widthInput = document.querySelector("#width");
+const thicknessInput = document.querySelector("#thickness");
+const ratioSelect = document.querySelector("#mixRatio");
+const resetButton = document.querySelector("#reset");
+
+function formatNumber(value, digits = 2) {
+  return new Intl.NumberFormat("es-MX", {
+    maximumFractionDigits: digits,
+    minimumFractionDigits: Math.min(2, digits),
+  }).format(value);
+}
+
+function getPositiveNumber(input) {
+  const value = Number.parseFloat(input.value);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function calculate() {
+  const length = getPositiveNumber(lengthInput);
+  const width = getPositiveNumber(widthInput);
+  const thicknessCm = getPositiveNumber(thicknessInput);
+  const gravelParts = Number(ratioSelect.value);
+  const ratioText = `1 : 3 : ${gravelParts}`;
+  document.querySelector("#ratioBadge").textContent = ratioText;
+
+  if (!length || !width || !thicknessCm) {
+    document.querySelector("#concreteVolume").textContent = "Ingresa las medidas";
+    document.querySelector("#cementBags").textContent = "— bolsas";
+    document.querySelector("#cementDetail").textContent = "Bolsas de 42.5 kg";
+    document.querySelector("#sandVolume").textContent = "— m³";
+    document.querySelector("#gravelVolume").textContent = "— m³";
+    document.querySelector("#formulaVolume").textContent = "Ingresa las medidas para ver el cálculo con tus datos.";
+    document.querySelector("#formulaDry").textContent = "";
+    document.querySelector("#formulaParts").textContent = `1 + 3 + ${gravelParts} = ${1 + 3 + gravelParts} partes`;
+    document.querySelector("#formulaCement").textContent = "";
+    document.querySelector("#formulaSand").textContent = "";
+    document.querySelector("#formulaGravel").textContent = "";
+    return;
+  }
+
+  const concreteVolume = length * width * (thicknessCm / 100);
+  const dryVolume = concreteVolume * DRY_VOLUME_FACTOR;
+  const totalParts = 1 + 3 + gravelParts;
+  const cementVolume = dryVolume / totalParts;
+  const cementKg = cementVolume * CEMENT_DENSITY_KG_M3;
+  const exactBags = cementKg / CEMENT_BAG_KG;
+  const bagsToBuy = Math.ceil(exactBags);
+  const sandVolume = dryVolume * (3 / totalParts);
+  const gravelVolume = dryVolume * (gravelParts / totalParts);
+
+  document.querySelector("#concreteVolume").textContent = `${formatNumber(concreteVolume)} m³`;
+  document.querySelector("#cementBags").textContent = `${bagsToBuy} ${bagsToBuy === 1 ? "bolsa" : "bolsas"}`;
+  document.querySelector("#cementDetail").textContent =
+    `${formatNumber(exactBags)} calculadas · ${formatNumber(cementKg, 1)} kg`;
+  document.querySelector("#sandVolume").textContent = `${formatNumber(sandVolume)} m³`;
+  document.querySelector("#gravelVolume").textContent = `${formatNumber(gravelVolume)} m³`;
+  document.querySelector("#formulaVolume").textContent =
+    `${formatNumber(length)} × ${formatNumber(width)} × (${formatNumber(thicknessCm)} ÷ 100) = ${formatNumber(concreteVolume)} m³`;
+  document.querySelector("#formulaDry").textContent =
+    `${formatNumber(concreteVolume)} × 1.54 = ${formatNumber(dryVolume)} m³`;
+  document.querySelector("#formulaParts").textContent =
+    `1 + 3 + ${gravelParts} = ${totalParts} partes`;
+  document.querySelector("#formulaCement").textContent =
+    `(${formatNumber(dryVolume)} ÷ ${totalParts} × 1,440) ÷ 42.5 = ${formatNumber(exactBags)} bolsas; comprar ${bagsToBuy}.`;
+  document.querySelector("#formulaSand").textContent =
+    `${formatNumber(dryVolume)} × 3 ÷ ${totalParts} = ${formatNumber(sandVolume)} m³`;
+  document.querySelector("#formulaGravel").textContent =
+    `${formatNumber(dryVolume)} × ${gravelParts} ÷ ${totalParts} = ${formatNumber(gravelVolume)} m³`;
+}
+
+[lengthInput, widthInput, thicknessInput].forEach((input) => {
+  input.addEventListener("input", calculate);
+});
+
+ratioSelect.addEventListener("change", calculate);
+
+resetButton.addEventListener("click", () => {
+  lengthInput.value = "";
+  widthInput.value = "";
+  thicknessInput.value = "";
+  ratioSelect.value = "4";
+  calculate();
+});
+
+calculate();
+
+    </script>
+  </body>
+</html>
