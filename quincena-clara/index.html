@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101511" />
+    <meta
+      name="description"
+      content="Organiza tus ingresos y gastos de quincena con Quincena Clara."
+    />
+    <title>Quincena Clara</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Quincena Clara, inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 7.5h16M6.5 4v3.5M17.5 4v3.5M5 5.5h14A1.5 1.5 0 0 1 20.5 7v12A1.5 1.5 0 0 1 19 20.5H5A1.5 1.5 0 0 1 3.5 19V7A1.5 1.5 0 0 1 5 5.5Z" />
+              <path d="M8 12h3m2 0h3m-8 4h3m2 0h3" />
+            </svg>
+          </span>
+          <span>Quincena <strong>Clara</strong></span>
+        </a>
+        <span class="local-badge"><span aria-hidden="true"></span> Tus datos se guardan aquí</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Tu dinero, más claro</p>
+        <h1 id="page-title">Cada quincena <span>en orden.</span></h1>
+        <p class="intro-copy">Registra lo que entra y sale. Lo demás, déjaselo a tus planes.</p>
+      </section>
+
+      <section class="salary-panel panel" aria-labelledby="salary-title">
+        <div class="panel-heading salary-heading">
+          <div>
+            <p class="eyebrow">Punto de partida</p>
+            <h2 id="salary-title">Tu salario quincenal</h2>
+          </div>
+          <span class="salary-icon" aria-hidden="true">C$</span>
+        </div>
+        <form id="salary-form" class="salary-form">
+          <label class="sr-only" for="salary">Salario quincenal en córdobas</label>
+          <div class="currency-input">
+            <span aria-hidden="true">C$</span>
+            <input id="salary" name="salary" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <button class="button button-secondary" type="submit">Guardar salario</button>
+        </form>
+        <p class="field-hint">Se suma a tus otros ingresos para calcular tu presupuesto.</p>
+      </section>
+
+      <section class="overview" aria-label="Resumen de la quincena">
+        <article class="summary-card income-card">
+          <div class="summary-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5m0 0L6.5 10.5M12 5l5.5 5.5M5 19h14" /></svg>
+            </span>
+            <span class="summary-label">Ingreso disponible</span>
+          </div>
+          <strong id="total-income" class="summary-value">C$0</strong>
+          <span class="summary-note">Salario + otros ingresos</span>
+        </article>
+        <article class="summary-card expense-card">
+          <div class="summary-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14m0 0 5.5-5.5M12 19l-5.5-5.5M5 5h14" /></svg>
+            </span>
+            <span class="summary-label">Gastos registrados</span>
+          </div>
+          <strong id="total-expenses" class="summary-value">C$0</strong>
+          <span class="summary-note">Lo que ya salió</span>
+        </article>
+        <article class="summary-card balance-card">
+          <div class="summary-top">
+            <span class="summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5h15a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H5A2.5 2.5 0 0 1 2.5 17V6A2.5 2.5 0 0 1 5 3.5h13M2.5 8.5h18M16 14h.01" /></svg>
+            </span>
+            <span class="summary-label">Saldo disponible</span>
+          </div>
+          <strong id="balance" class="summary-value">C$0</strong>
+          <span class="summary-note">Después de tus gastos</span>
+        </article>
+      </section>
+
+      <section class="budget-panel panel" aria-labelledby="budget-title">
+        <div class="budget-heading">
+          <div>
+            <h2 id="budget-title">Presupuesto utilizado</h2>
+            <p>Gastos comparados con tus ingresos de esta quincena</p>
+          </div>
+          <strong id="budget-percent">0%</strong>
+        </div>
+        <div
+          id="budget-progress"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Porcentaje del presupuesto utilizado"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span id="budget-progress-bar"></span>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel movement-panel" aria-labelledby="movement-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Anota cada movimiento</p>
+              <h2 id="movement-title">Agregar movimiento</h2>
+            </div>
+            <span class="heading-number" aria-hidden="true">01</span>
+          </div>
+          <form id="movement-form" class="movement-form">
+            <div class="type-switch" role="group" aria-label="Tipo de movimiento">
+              <button type="button" class="type-option is-selected" data-type="expense" aria-pressed="true">Gasto</button>
+              <button type="button" class="type-option" data-type="income" aria-pressed="false">Ingreso</button>
+            </div>
+            <input id="movement-type" name="type" type="hidden" value="expense" />
+
+            <div class="form-field">
+              <label for="concept">Concepto</label>
+              <input id="concept" name="concept" type="text" maxlength="70" placeholder="Ej. Compra del súper" required />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="amount">Importe</label>
+                <div class="currency-input amount-input">
+                  <span aria-hidden="true">C$</span>
+                  <input id="amount" name="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="category">Categoría</label>
+                <select id="category" name="category" required>
+                  <option value="Alimentación">Alimentación</option>
+                  <option value="Vivienda">Vivienda</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Internet">Internet</option>
+                  <option value="Cuido">Cuido</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Salud">Salud</option>
+                  <option value="Educación">Educación</option>
+                  <option value="Entretenimiento">Entretenimiento</option>
+                  <option value="Otros">Otros</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field date-field">
+              <label for="movement-date">Fecha</label>
+              <input id="movement-date" name="date" type="date" required />
+            </div>
+            <button class="button button-primary add-button" type="submit">
+              <span aria-hidden="true">＋</span> Agregar movimiento
+            </button>
+          </form>
+        </section>
+
+        <section class="panel transactions-panel" aria-labelledby="transactions-title">
+          <div class="panel-heading transactions-heading">
+            <div>
+              <p class="eyebrow">Tu quincena al día</p>
+              <h2 id="transactions-title">Movimientos</h2>
+            </div>
+            <button id="reset-button" class="text-button" type="button" disabled>Reiniciar</button>
+          </div>
+          <div id="movement-list" class="movement-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="history-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Tus quincenas anteriores</p>
+            <h2 id="history-title">Historial guardado</h2>
+          </div>
+          <span class="history-count" id="history-count">0</span>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <footer class="footer">© 2026 Ivan Bonilla. Todos los derechos reservados. Hecho en Nicaragua.</footer>
+    </main>
+
+    <dialog id="reset-dialog" class="choice-dialog" aria-labelledby="reset-dialog-title">
+      <form method="dialog" class="dialog-card">
+        <span class="dialog-symbol" aria-hidden="true">↻</span>
+        <h2 id="reset-dialog-title">¿Qué hacemos con esta quincena?</h2>
+        <p>Antes de reiniciar, elige si quieres conservar tus movimientos en el historial.</p>
+        <div class="dialog-actions">
+          <button id="save-and-reset" class="button button-primary" type="button">Guardar y reiniciar</button>
+          <button id="reset-without-saving" class="button button-secondary" type="button">Reiniciar sin guardar</button>
+          <button class="button button-quiet" type="submit">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
